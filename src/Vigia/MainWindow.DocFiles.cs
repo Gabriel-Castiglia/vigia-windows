@@ -132,6 +132,19 @@ public partial class MainWindow
         });
     }
 
+    /// <summary>KaTeX's style sheet with its fonts written into it as data: addresses, so an exported page with formulas
+    /// shows them without a network connection too (it used to load the sheet from a CDN). Only the WOFF2 file of each
+    /// font is kept, the format every current browser reads.</summary>
+    internal static string KatexCssInline(string libDir)
+    {
+        var css = File.ReadAllText(Path.Combine(libDir, "katex.min.css"));
+        return System.Text.RegularExpressions.Regex.Replace(css,
+            @"url\(fonts/([\w-]+)\.woff2\) format\(""woff2""\)(,url\(fonts/[^)]+\) format\(""[^""]+""\))*",
+            m => "url(data:font/woff2;base64," +
+                 Convert.ToBase64String(File.ReadAllBytes(Path.Combine(libDir, "fonts", m.Groups[1].Value + ".woff2")))
+                 + ") format(\"woff2\")");
+    }
+
     /// <summary>A ![[name]] picture that did not load beside the document: the file of that name in the open folders.</summary>
     private async Task FindFileAsync(string name)
     {

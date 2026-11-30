@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md) · Español · [日本語](CHANGELOG.ja.md)
 
+## Sin publicar
+
+- **Una página HTML exportada con fórmulas ya no necesita la red:** la hoja de estilos de KaTeX va dentro de la
+  página con sus fuentes, como ya iban las imágenes. Se cargaba desde una CDN, así que sin conexión las fórmulas se
+  veían sin formato.
+
 ## 3.6.0 — 2026-11-27
 
 - **Archivo → Nueva ventana en una instancia dedicada** abre otra ventana de esa misma instancia; abría una ventana

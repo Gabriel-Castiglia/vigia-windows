@@ -372,6 +372,11 @@ public partial class MainWindow
                 + $"<img src=\"{DocUrl(Path.Combine(pdoc, "nothing.png"))}\"><img src=\"https://example.com/x.png\"></p>", pmd);
             Check("export: local pictures (beside the document and ![[name]]) are written into the page",
                   System.Text.RegularExpressions.Regex.Matches(exported, "src=\"data:image/png;base64,").Count == 2 && exported.Contains("nothing.png") && exported.Contains("https://example.com/x.png"), exported);
+            // formulas need no network either: KaTeX's sheet goes in with its twenty fonts, none left as a file address
+            var katex = KatexCssInline(Path.Combine(AppDir, "wwwroot", "lib"));
+            Check("export: KaTeX's style sheet carries its fonts inside the page",
+                  System.Text.RegularExpressions.Regex.Matches(katex, "url\\(data:font/woff2;base64,").Count == 20 && !katex.Contains("url(fonts/"),
+                  katex.Length.ToString());
             await SetMode("visual");
             await NewDocAsync();
 

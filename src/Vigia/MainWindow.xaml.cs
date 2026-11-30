@@ -545,11 +545,13 @@ public partial class MainWindow : Window
         var title = r.GetProperty("title").GetString() ?? "";
         bool dark = r.GetProperty("theme").GetString() == "dark";
         bool math = r.TryGetProperty("math", out var mv) && mv.GetBoolean();
-        string css, hl;
+        string css, hl, katex;
         try
         {
-            css = File.ReadAllText(Path.Combine(AppDir, "wwwroot", "lib", dark ? "github-markdown-dark.css" : "github-markdown-light.css"));
-            hl = File.ReadAllText(Path.Combine(AppDir, "wwwroot", "lib", dark ? "hljs-dark.css" : "hljs-light.css"));
+            var lib = Path.Combine(AppDir, "wwwroot", "lib");
+            css = File.ReadAllText(Path.Combine(lib, dark ? "github-markdown-dark.css" : "github-markdown-light.css"));
+            hl = File.ReadAllText(Path.Combine(lib, dark ? "hljs-dark.css" : "hljs-light.css"));
+            katex = math ? KatexCssInline(lib) : "";
         }
         catch (Exception ex)   // a damaged install: said, not only logged (the export used to end in silence)
         {
@@ -566,8 +568,8 @@ public partial class MainWindow : Window
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <meta name="generator" content="Vigía {{Version}}">
             <title>{{System.Net.WebUtility.HtmlEncode(title)}}</title>
-            {{(math ? "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css\">" : "")}}
             <style>
+            {{katex}}
             {{css}}
             {{hl}}
             body { margin: 0; background: {{bg}}; }

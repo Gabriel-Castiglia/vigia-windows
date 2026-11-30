@@ -2,6 +2,11 @@
 
 English · [Español](CHANGELOG.es.md) · [日本語](CHANGELOG.ja.md)
 
+## Unreleased
+
+- **An exported HTML page with formulas no longer needs the network:** KaTeX's style sheet goes into the page
+  with its fonts, as the pictures already did. It was loaded from a CDN, so the formulas showed unstyled offline.
+
 ## 3.6.0 — 2026-11-27
 
 - **File → New window in a dedicated instance** opens another window of that same instance; it opened an extra
