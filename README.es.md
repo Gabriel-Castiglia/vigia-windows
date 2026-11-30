@@ -65,7 +65,7 @@ Si está instalado Quillforge o Gryphmark, lo quita y la configuración se copia
 - Respeta tu formato: al guardar solo cambia lo que editaste, hasta la parte de la línea que tocaste (conserva CRLF/BOM)
 - **Enlaces `[[nombre]]`** en la vista GitHub: abren el archivo Markdown de ese nombre en las carpetas abiertas, como en una wiki (uno que falta se ve en rojo), como en la Mac
 - Los enlaces de un documento solo abren páginas web, correo, otros archivos Markdown, imágenes y PDF; un enlace a cualquier otro archivo lo muestra en el Explorador en vez de ejecutarlo
-- Recuperación ante cierres, instancia única y **actualizaciones que se instalan solas** (la versión publicada tiene que traer la firma del autor y coincidir con sus sumas SHA-256; las ventanas abiertas se vuelven a abrir al terminar)
+- Recuperación ante cierres, instancia única y **actualizaciones que se instalan solas** (el instalador tiene que traer la firma del autor, que se comprueba antes de ejecutarlo; las ventanas abiertas se vuelven a abrir al terminar)
 - Exportar a HTML autónomo (las imágenes locales del documento van dentro de la página), imprimir o guardar como PDF
 - Instalador por usuario en inglés, español o japonés (sin permisos de administrador), asociación opcional de `.md`
 

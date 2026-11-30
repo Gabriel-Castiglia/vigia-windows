@@ -4,6 +4,9 @@ English · [Español](CHANGELOG.es.md) · [日本語](CHANGELOG.ja.md)
 
 ## Unreleased
 
+- **Updates check the installer's own signature** (`Vigia-Setup-<version>.exe.sig`, by one of the author's two
+  keys), over its bytes. A release without it is still checked as before, through its signed list of checksums, so
+  this version can also update from releases made the old way.
 - **An exported HTML page with formulas no longer needs the network:** KaTeX's style sheet goes into the page
   with its fonts, as the pictures already did. It was loaded from a CDN, so the formulas showed unstyled offline.
 

@@ -4,6 +4,9 @@
 
 ## Sin publicar
 
+- **Las actualizaciones comprueban la firma propia del instalador** (`Vigia-Setup-<versión>.exe.sig`, con una de las
+  dos claves del autor), sobre sus bytes. Una versión publicada sin ella se sigue comprobando como antes, por su lista
+  firmada de sumas, así que esta versión también se actualiza desde versiones publicadas a la manera vieja.
 - **Una página HTML exportada con fórmulas ya no necesita la red:** la hoja de estilos de KaTeX va dentro de la
   página con sus fuentes, como ya iban las imágenes. Se cargaba desde una CDN, así que sin conexión las fórmulas se
   veían sin formato.

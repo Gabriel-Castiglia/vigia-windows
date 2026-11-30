@@ -65,7 +65,7 @@ your settings in `%APPDATA%\Vigia` are kept.
 - Keeps your formatting: only what you edit changes on save, down to the part of a line you touched (CRLF/BOM preserved)
 - **[[name]] links** in the GitHub view open the Markdown file of that name in the open folders, as in a wiki (a missing one is red), as on the Mac
 - Links in a document open only web pages, e-mail, other Markdown files, pictures and PDFs; a link to any other file shows it in Explorer instead of running it
-- Crash recovery, single instance, and **updates that install themselves** (the release must carry the author's signature and match its SHA-256 checksums; every open window is reopened afterwards)
+- Crash recovery, single instance, and **updates that install themselves** (the installer must carry the author's signature, checked before it runs; every open window is reopened afterwards)
 - Export to self-contained HTML (the document's local pictures go inside the page), print / save as PDF
 - Per-user installer in English, Spanish or Japanese (no admin rights), optional `.md` association
 

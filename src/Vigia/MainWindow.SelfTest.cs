@@ -225,6 +225,15 @@ public partial class MainWindow
             Check("updates: newer versions and checksums", IsNewer("v2.1.0", "2.0.9") && !IsNewer("2.0.0", "2.0.0") && !IsNewer("x", "1.0.0")
                   && HashFor(sums, "Vigia-Setup-9.9.9.exe") == "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
                   && HashFor(sums, "Vigia_Manual_EN.pdf")?.StartsWith("ffff") == true && HashFor(sums, "other.exe") == null, "");
+            // the files of a release: the installer's own signature when there is one, the signed list of earlier ones
+            const string gh = "https://github.com/x/";
+            var both = UpdateAssets(new (string, string?)[] { ("Vigia-Setup-9.9.9.exe.sig", gh + "s"), ("SHA256SUMS.txt", gh + "l"),
+                                                              ("release.sig", gh + "r"), ("Vigia-Setup-9.9.9.exe", gh + "e") });
+            var old = UpdateAssets(new (string, string?)[] { ("Vigia-Setup-9.9.9.exe", gh + "e"), ("SHA256SUMS.txt", gh + "l"), ("release.sig", gh + "r") });
+            var odd = UpdateAssets(new (string, string?)[] { ("Vigia-Setup-9 9.exe", gh + "e"), ("Vigia-Setup-9.9.9.exe", "http://x/e") });
+            Check("updates: the installer's own signature, or the signed list of an earlier release",
+                  both.SetupName == "Vigia-Setup-9.9.9.exe" && both.SetupSig == gh + "s" && both.Sums == gh + "l"
+                  && old.SetupSig == null && old.Sums == gh + "l" && old.Sig == gh + "r" && odd.Setup == null, "");
             // release.sig: real signatures by the author's two keys (the PC's, the Mac's) over exactly those bytes; any
             // change is refused, and a signature by one key does not pass for the other
             var sumsBytes = System.Text.Encoding.UTF8.GetBytes(sums);

@@ -13,9 +13,11 @@ using System.Windows;
 namespace Vigia;
 
 /// <summary>Help → Check for updates (and once a day by itself): when GitHub has a newer release, one question,
-/// and then everything happens alone. The release's SHA256SUMS.txt must carry a valid signature (release.sig, from
-/// 3.3.0: ECDSA P-256 by one of the author's keys, ReleaseSignature.cs); the installer is downloaded and checked
-/// against that list (a release without a valid signature, or a file that does not match, is thrown away, never run).
+/// and then everything happens alone. The installer must carry the author's signature (ECDSA P-256 by one of the
+/// author's keys, ReleaseSignature.cs): from 3.6.1 the installer's own, Vigia-Setup-<version>.exe.sig over its bytes;
+/// a release without it falls back to the signed list of earlier versions (SHA256SUMS.txt with release.sig, from
+/// 3.3.0) and the installer's line in it. A release without a valid signature, or a file that does not match, is
+/// thrown away, never run.
 /// Every other Vigía window is asked to close (each one saves or asks as when it is closed by hand) and notes how to
 /// come back; the installer runs in silence keeping the install options, waits for this window to be gone, and
 /// reopens every window that was open, each with its profile and its files. If a window does not close (its question
@@ -82,6 +84,25 @@ public partial class MainWindow
         return null;
     }
 
+    /// <summary>The files of a release an update needs: the installer, its own signature, and the signed list of
+    /// earlier releases. A name becomes a file name in %TEMP%: letters, digits, dot, hyphen and underscore only.</summary>
+    internal static (string? Setup, string? SetupName, string? SetupSig, string? Sums, string? Sig) UpdateAssets(IEnumerable<(string Name, string? Url)> assets)
+    {
+        string? setup = null, setupName = null, sums = null, sig = null;
+        var list = assets.ToList();
+        foreach (var (name, url) in list)
+        {
+            if (name.StartsWith("Vigia-Setup-", StringComparison.OrdinalIgnoreCase) && name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+                && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_') && url?.StartsWith("https://", StringComparison.Ordinal) == true)
+            { setup = url; setupName = name; }
+            else if (name.Equals("SHA256SUMS.txt", StringComparison.OrdinalIgnoreCase)) sums = url;
+            else if (name.Equals(ReleaseSignature.AssetName, StringComparison.OrdinalIgnoreCase)) sig = url;
+        }
+        var setupSig = setupName == null ? null
+                     : list.FirstOrDefault(a => a.Name.Equals(setupName + ".sig", StringComparison.OrdinalIgnoreCase)).Url;
+        return (setup, setupName, setupSig, sums, sig);
+    }
+
     private async Task CheckUpdatesAsync(bool interactive)
     {
         if (_updating || _checkingUpdates) return;   // one check at a time (the daily one and a click, or two clicks)
@@ -101,21 +122,11 @@ public partial class MainWindow
                 if (interactive) MessageBox.Show(this, string.Format(Strings.Get("UpToDate"), Version), "Vigía", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
-            string? setupUrl = null, setupName = null, sumsUrl = null, sigUrl = null;
-            foreach (var a in root.GetProperty("assets").EnumerateArray())
+            var assets = UpdateAssets(root.GetProperty("assets").EnumerateArray()
+                .Select(a => (a.GetProperty("name").GetString() ?? "", a.GetProperty("browser_download_url").GetString())));
+            if (assets.Setup == null || assets.SetupName == null || (assets.SetupSig == null && (assets.Sums == null || assets.Sig == null)))
             {
-                var name = a.GetProperty("name").GetString() ?? "";
-                var url = a.GetProperty("browser_download_url").GetString();
-                // the name becomes a file name in %TEMP%: letters, digits, dot, hyphen and underscore only
-                if (name.StartsWith("Vigia-Setup-", StringComparison.OrdinalIgnoreCase) && name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
-                    && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_') && url?.StartsWith("https://", StringComparison.Ordinal) == true)
-                { setupUrl = url; setupName = name; }
-                else if (name.Equals("SHA256SUMS.txt", StringComparison.OrdinalIgnoreCase)) sumsUrl = url;
-                else if (name.Equals(ReleaseSignature.AssetName, StringComparison.OrdinalIgnoreCase)) sigUrl = url;
-            }
-            if (setupUrl == null || setupName == null || sumsUrl == null || sigUrl == null)
-            {
-                // a release without its installer, its hashes or its signature: only the page can be offered
+                // a release without its installer or its signature: only the page can be offered
                 if (MessageBox.Show(this, string.Format(Strings.Get("UpdateAvailable"), tag, Version), "Vigía", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes && page != null)
                     OpenLink(page);
                 return;
@@ -124,7 +135,7 @@ public partial class MainWindow
                                      new[] { Strings.Get("UpdateLater"), Strings.Get("UpdateNotes"), Strings.Get("UpdateNow") }, 2);
             if (r == 1 && page != null) { OpenLink(page); return; }
             if (r != 2) return;
-            await InstallUpdateAsync(tag, setupUrl, setupName, sumsUrl, sigUrl);
+            await InstallUpdateAsync(tag, assets.Setup, assets.SetupName, assets.SetupSig, assets.Sums, assets.Sig);
         }
         catch (Exception ex)
         {
@@ -142,7 +153,7 @@ public partial class MainWindow
 
     private void UpdateStatusText(string text) { _statusTimer.Stop(); StatusState.Text = text; }
 
-    private async Task InstallUpdateAsync(string tag, string setupUrl, string setupName, string sumsUrl, string sigUrl)
+    private async Task InstallUpdateAsync(string tag, string setupUrl, string setupName, string? setupSigUrl, string? sumsUrl, string? sigUrl)
     {
         _updating = true;
         try
@@ -151,12 +162,18 @@ public partial class MainWindow
             var file = Path.Combine(UpdateDir, setupName);
             using (var http = NewHttp(TimeSpan.FromMinutes(15)))
             {
-                // the signature first: without a valid one nothing is downloaded or run
-                var signature = await http.GetStringAsync(sigUrl);
-                var sums = await http.GetByteArrayAsync(sumsUrl);
-                if (!ReleaseSignature.Valid(sums, signature)) throw new InvalidOperationException(Strings.Get("UpdateBadSignature"));
-                var expected = HashFor(System.Text.Encoding.UTF8.GetString(sums), setupName)
+                // the signature first: without one nothing is downloaded or run. The installer's own when the release
+                // has it; else the signed list of earlier releases, which must be valid before the download
+                string? setupSignature = null, expected = null;
+                if (setupSigUrl != null) setupSignature = await http.GetStringAsync(setupSigUrl);
+                else
+                {
+                    var signature = await http.GetStringAsync(sigUrl!);
+                    var sums = await http.GetByteArrayAsync(sumsUrl!);
+                    if (!ReleaseSignature.Valid(sums, signature)) throw new InvalidOperationException(Strings.Get("UpdateBadSignature"));
+                    expected = HashFor(System.Text.Encoding.UTF8.GetString(sums), setupName)
                                ?? throw new InvalidOperationException(Strings.Get("UpdateNoHash"));
+                }
                 using (var resp = await http.GetAsync(setupUrl, HttpCompletionOption.ResponseHeadersRead))
                 {
                     resp.EnsureSuccessStatusCode();
@@ -173,12 +190,23 @@ public partial class MainWindow
                         if (pct != lastPct) { lastPct = pct; UpdateStatusText(string.Format(Strings.Get("UpdateDownloading"), tag, pct >= 0 ? pct + " %" : (done >> 20) + " MB")); }
                     }
                 }
-                string actual;
-                await using (var fs = File.OpenRead(file)) actual = Convert.ToHexString(await SHA256.HashDataAsync(fs)).ToLowerInvariant();
-                if (actual != expected)
+                if (setupSignature != null)
                 {
-                    try { File.Delete(file); } catch { }
-                    throw new InvalidOperationException(Strings.Get("UpdateBadHash"));
+                    if (!ReleaseSignature.Valid(await File.ReadAllBytesAsync(file), setupSignature))
+                    {
+                        try { File.Delete(file); } catch { }
+                        throw new InvalidOperationException(Strings.Get("UpdateBadSignature"));
+                    }
+                }
+                else
+                {
+                    string actual;
+                    await using (var fs = File.OpenRead(file)) actual = Convert.ToHexString(await SHA256.HashDataAsync(fs)).ToLowerInvariant();
+                    if (actual != expected)
+                    {
+                        try { File.Delete(file); } catch { }
+                        throw new InvalidOperationException(Strings.Get("UpdateBadHash"));
+                    }
                 }
             }
 
