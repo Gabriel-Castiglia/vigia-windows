@@ -7,7 +7,7 @@
 
 <p align="center"><img src="docs/img/visual_light_es.png" width="520" alt="El editor visual"></p>
 
-<p align="center">Gabriel Castiglia · versión 3.6.0 · GPL-2.0-only</p>
+<p align="center">Gabriel Castiglia · versión 3.6.1 · GPL-2.0-only</p>
 
 > **Solo para Windows 10/11 en x64 (Intel o AMD de 64 bits).** No hay versión para procesadores ARM.
 
@@ -31,7 +31,7 @@ guardan escribiendo un archivo nuevo y renombrándolo encima del viejo.
   instálalo desde <https://go.microsoft.com/fwlink/p/?LinkId=2124703>.
 - Nada más: el runtime de .NET va incluido.
 
-Ejecuta `Vigia-Setup-3.6.0.exe`. El instalador está en inglés, español y japonés, **no** pide permisos de
+Ejecuta `Vigia-Setup-3.6.1.exe`. El instalador está en inglés, español y japonés, **no** pide permisos de
 administrador (instala para el usuario actual en `%LOCALAPPDATA%\Programs\Vigia`) y ofrece un acceso directo en el
 escritorio, abrir los archivos `.md` con Vigía y *Abrir con Vigía* en el clic derecho de las carpetas del Explorador.
 Si está instalado Quillforge o Gryphmark, lo quita y la configuración se copia sola. Para desinstalar:
@@ -112,7 +112,7 @@ de comandos de signtool: el `.pfx` se pone en el almacén personal solo mientras
 
 ### Herramientas de compilación
 
-Vigía 3.6.0 se compiló y probó con:
+Vigía 3.6.1 se compiló y probó con:
 
 | Herramienta | Versión |
 |---|---|
@@ -124,7 +124,7 @@ Vigía 3.6.0 se compiló y probó con:
 | esbuild | 0.25.12 |
 | Inno Setup | 6.7.3 |
 | Google Chrome (PDF de los manuales) | 158.0.8127.89 |
-| Python (`-Art`: las imágenes del instalador de la 3.5.3; no se usó para la 3.6.0) | 3.13.17, Pillow 12.3.0 |
+| Python (`-Art`: las imágenes del instalador de la 3.5.3; no se usó para la 3.6.1) | 3.13.17, Pillow 12.3.0 |
 
 Bibliotecas web (versiones exactas en `_npm/package-lock.json`): TOAST UI Editor 3.2.3, marked 18.3.0, KaTeX 0.19.1,
 Mermaid 12.3.0, highlight.js 11.12.0, jsdiff 9.0.0, DOMPurify 3.5.0, github-markdown-css 5.9.0, gemoji 8.1.0.

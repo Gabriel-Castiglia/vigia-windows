@@ -7,7 +7,7 @@
 
 <p align="center"><img src="docs/img/visual_light_ja.png" width="520" alt="ビジュアル エディター"></p>
 
-<p align="center">Gabriel Castiglia · バージョン 3.6.0 · GPL-2.0-only</p>
+<p align="center">Gabriel Castiglia · バージョン 3.6.1 · GPL-2.0-only</p>
 
 > **x64（64 ビットの Intel または AMD）の Windows 10/11 専用です。** ARM プロセッサー版はありません。
 
@@ -31,7 +31,7 @@ Gryphmark という名前でした。
   <https://go.microsoft.com/fwlink/p/?LinkId=2124703> からインストールしてください。
 - ほかには何も要りません。.NET ランタイムは同梱されています。
 
-`Vigia-Setup-3.6.0.exe` を実行します。インストーラーは英語、スペイン語、日本語に対応し、管理者権限は**不要**です
+`Vigia-Setup-3.6.1.exe` を実行します。インストーラーは英語、スペイン語、日本語に対応し、管理者権限は**不要**です
 （現在のユーザー用に `%LOCALAPPDATA%\Programs\Vigia` へインストールします）。デスクトップのアイコン、`.md` ファイルを
 Vigía で開く設定、エクスプローラーのフォルダーの右クリックの「Vigía で開く」を選べます。Quillforge や Gryphmark が
 インストールされていれば削除し、設定は引き継がれます。アンインストール: *設定 → アプリ → インストールされているアプリ →
@@ -111,7 +111,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 ### ビルド ツール
 
-Vigía 3.6.0 のビルドとテストに使ったもの:
+Vigía 3.6.1 のビルドとテストに使ったもの:
 
 | ツール | バージョン |
 |---|---|
@@ -123,7 +123,7 @@ Vigía 3.6.0 のビルドとテストに使ったもの:
 | esbuild | 0.25.12 |
 | Inno Setup | 6.7.3 |
 | Google Chrome（マニュアルの PDF） | 158.0.8127.89 |
-| Python（`-Art`: 3.5.3 のインストーラーの画像。3.6.0 では未使用） | 3.13.17、Pillow 12.3.0 |
+| Python（`-Art`: 3.5.3 のインストーラーの画像。3.6.1 では未使用） | 3.13.17、Pillow 12.3.0 |
 
 Web ライブラリ（正確なバージョンは `_npm/package-lock.json`）: TOAST UI Editor 3.2.3、marked 18.3.0、KaTeX 0.19.1、
 Mermaid 12.3.0、highlight.js 11.12.0、jsdiff 9.0.0、DOMPurify 3.5.0、github-markdown-css 5.9.0、gemoji 8.1.0。

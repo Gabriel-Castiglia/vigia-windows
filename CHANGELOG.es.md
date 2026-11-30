@@ -2,7 +2,7 @@
 
 [English](CHANGELOG.md) · Español · [日本語](CHANGELOG.ja.md)
 
-## Sin publicar
+## 3.6.1 - 2026-11-30
 
 - **Las actualizaciones comprueban la firma propia del instalador** (`Vigia-Setup-<versión>.exe.sig`, con una de las
   dos claves del autor), sobre sus bytes. Una versión publicada sin ella se sigue comprobando como antes, por su lista

@@ -2,7 +2,7 @@
 
 English · [Español](CHANGELOG.es.md) · [日本語](CHANGELOG.ja.md)
 
-## Unreleased
+## 3.6.1 - 2026-11-30
 
 - **Updates check the installer's own signature** (`Vigia-Setup-<version>.exe.sig`, by one of the author's two
   keys), over its bytes. A release without it is still checked as before, through its signed list of checksums, so
