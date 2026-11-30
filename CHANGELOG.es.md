@@ -2,7 +2,13 @@
 
 [English](CHANGELOG.md) · Español · [日本語](CHANGELOG.ja.md)
 
-## 3.6.1 - 2026-11-30
+## 3.6.2 — 2026-11-30
+
+- **Manuales y README revisados:** figuras numeradas, «hecho para Windows 10 (1809 o posterior) y 11; probado en
+  Windows 11», «マウスホイール» en japonés como en la interfaz y la ortografía de «license» como la muestra la ventana.
+  El instalador lleva los manuales nuevos.
+
+## 3.6.1 — 2026-11-30
 
 - **Las actualizaciones comprueban la firma propia del instalador** (`Vigia-Setup-<versión>.exe.sig`, con una de las
   dos claves del autor), sobre sus bytes. Una versión publicada sin ella se sigue comprobando como antes, por su lista

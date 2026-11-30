@@ -7,9 +7,10 @@
 
 <p align="center"><img src="docs/img/visual_light_en.png" width="520" alt="The visual editor"></p>
 
-<p align="center">Gabriel Castiglia · version 3.6.1 · GPL-2.0-only</p>
+<p align="center">Gabriel Castiglia · version 3.6.2 · GPL-2.0-only</p>
 
-> **Windows 10/11 on x64 (64-bit Intel or AMD) only.** There is no build for ARM processors.
+> **Made for Windows 10 (version 1809 or later) and Windows 11, on x64 (64-bit Intel or AMD) only; tested on
+> Windows 11.** There is no build for ARM processors.
 
 Vigía is a Markdown viewer and editor for Windows. Format with buttons — headings, bold, lists, tables, code — and
 Vigía writes the Markdown tags for you. Documents are rendered exactly like GitHub, in light or dark theme. *Vigía*
@@ -26,12 +27,12 @@ file and renaming it over the old one.
 
 ## Requirements and installation
 
-- Windows 10 or 11, 64-bit, on an Intel or AMD processor.
+- Windows 10 (version 1809 or later) or 11, 64-bit, on an Intel or AMD processor; tested on Windows 11 Pro.
 - Microsoft Edge WebView2 Runtime: part of Windows 11 and of an up-to-date Windows 10. If Vigía says it is missing,
   install it from <https://go.microsoft.com/fwlink/p/?LinkId=2124703>.
 - Nothing else: the .NET runtime is included.
 
-Run `Vigia-Setup-3.6.1.exe`. The installer speaks English, Spanish and Japanese, needs **no** administrator rights
+Run `Vigia-Setup-3.6.2.exe`. The installer speaks English, Spanish and Japanese, needs **no** administrator rights
 (it installs for the current user in `%LOCALAPPDATA%\Programs\Vigia`) and offers a desktop shortcut, opening `.md`
 files with Vigía, and *Open with Vigía* in the right-click menu of folders in Explorer. A previous Quillforge or
 Gryphmark is removed and its settings are carried over. To uninstall: *Settings → Apps → Installed apps → Vigía*;
@@ -112,7 +113,7 @@ command line: the `.pfx` is put in the personal store only while signing.
 
 ### Build tools
 
-Vigía 3.6.1 was built and tested with:
+Vigía 3.6.2 was built and tested with:
 
 | Tool | Version |
 |---|---|
@@ -123,8 +124,8 @@ Vigía 3.6.1 was built and tested with:
 | Node.js / npm (web bundle, rebuilt for 3.5.4) | 26.12.1 / 11.20.0 |
 | esbuild | 0.25.12 |
 | Inno Setup | 6.7.3 |
-| Google Chrome (manual PDFs) | 158.0.8127.89 |
-| Python (`-Art`: the installer pictures of 3.5.3; not used for 3.6.1) | 3.13.17, Pillow 12.3.0 |
+| Google Chrome (manual PDFs) | 158.0.8127.37 |
+| Python (`-Art`: the installer pictures of 3.5.3; not used for 3.6.2) | 3.13.17, Pillow 12.3.0 |
 
 Web libraries (exact versions in `_npm/package-lock.json`): TOAST UI Editor 3.2.3, marked 18.3.0, KaTeX 0.19.1,
 Mermaid 12.3.0, highlight.js 11.12.0, jsdiff 9.0.0, DOMPurify 3.5.0, github-markdown-css 5.9.0, gemoji 8.1.0.
@@ -143,7 +144,7 @@ See [`LICENSE`](LICENSE) for the full text.
 |---|---|
 | TOAST UI Editor, ProseMirror, marked (+ alert, footnote, katex extensions), github-markdown-css, Mermaid, KaTeX, gemoji | MIT |
 | highlight.js, jsdiff | BSD-3-Clause |
-| DOMPurify | MPL-2.0 (used under the MPL-2.0 option of its MPL-2.0 / Apache-2.0 dual licence) |
+| DOMPurify | MPL-2.0 (used under the MPL-2.0 option of its MPL-2.0 / Apache-2.0 dual license) |
 | .NET 10 / WPF | MIT |
 | WeCantSpell.Hunspell (spell check) | MIT |
 | English dictionary (`dict/en.*`, SCOWL / Hunspell en_US 2020.12.07 with LibreOffice's 2024 apostrophe fix) | MIT-like / BSD, see `dict/LICENSE-en.txt` |

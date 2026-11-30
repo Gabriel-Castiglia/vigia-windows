@@ -56,6 +56,11 @@ code { font-family: Consolas, monospace; font-size: 9.2pt; background: %(chrome)
 figure { margin: 10px 0 16px; page-break-inside: avoid; text-align: center; }
 figure img { width: 100%%; border: 1px solid %(border)s; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
 figcaption { font-size: 9pt; color: %(muted)s; margin-top: 4px; }
+body { counter-reset: fig; }
+figure { counter-increment: fig; }
+figcaption::before { content: "Figure " counter(fig) ".  "; font-weight: 600; }
+html[lang=es] figcaption::before { content: "Figura " counter(fig) ".  "; }
+html[lang=ja] figcaption::before { content: "図 " counter(fig) "　"; }
 .figrow { display: flex; gap: 18px; justify-content: center; align-items: flex-start; break-inside: avoid; }
 .figrow figure { margin: 10px 0; flex: 0 1 auto; max-width: 290px; }
 .note { background: rgba(26,140,216,.08); border-left: 4px solid %(accent)s; padding: 8px 12px; margin: 10px 0; border-radius: 0 6px 6px 0; }
@@ -92,7 +97,7 @@ administrator rights: it installs for the current user in <code>%LOCALAPPDATA%\\
 <tr><td>Create a desktop shortcut</td><td>Adds a Vigía icon to the desktop.</td></tr>
 <tr><td>Open .md files with Vigía</td><td>Adds Vigía to <i>Open with</i> for .md / .markdown files, and makes it the handler for those files for the current user.</td></tr>
 <tr><td>Add "Open with Vigía" to folders in Explorer</td><td>Right-click a folder (or the empty space inside one) in Explorer to open it in the Files panel. In Windows 11 it is under <i>Show more options</i>.</td></tr></table>
-<p>Requirements: Windows 10 or 11 (64-bit) and Microsoft Edge WebView2 Runtime, which is already part of Windows 11.
+<p>Requirements: Windows 10 (version 1809 or later) or 11 (64-bit) and Microsoft Edge WebView2 Runtime, which is already part of Windows 11. Tested on Windows 11.
 The .NET runtime is included; nothing else has to be installed.</p>
 <p>Up to version 1.1.1 the program was called <b>Quillforge</b>, and up to 2.2.1 <b>Gryphmark</b>. If one of them is installed, the
 installer removes it, and Vigía copies its settings, recent files and recovery drafts on the first start.</p>
@@ -344,7 +349,7 @@ administrador: instala para el usuario actual en <code>%LOCALAPPDATA%\\Programs\
 <tr><td>Crear un acceso directo en el escritorio</td><td>Pone el ícono de Vigía en el escritorio.</td></tr>
 <tr><td>Abrir los archivos .md con Vigía</td><td>Agrega Vigía a <i>Abrir con</i> para los .md / .markdown y lo deja como programa para esos archivos en el usuario actual.</td></tr>
 <tr><td>Agregar «Abrir con Vigía» a las carpetas en el Explorador</td><td>Clic derecho sobre una carpeta (o sobre el espacio vacío dentro de ella) en el Explorador para abrirla en el panel de archivos. En Windows 11 está en <i>Mostrar más opciones</i>.</td></tr></table>
-<p>Requisitos: Windows 10 u 11 de 64 bits y Microsoft Edge WebView2 Runtime, que ya viene con Windows 11.
+<p>Requisitos: Windows 10 (versión 1809 o posterior) u 11 de 64 bits y Microsoft Edge WebView2 Runtime, que ya viene con Windows 11. Probado en Windows 11.
 El runtime de .NET va incluido; no hay que instalar nada más.</p>
 <p>Hasta la versión 1.1.1 el programa se llamaba <b>Quillforge</b>, y hasta la 2.2.1, <b>Gryphmark</b>. Si una de ellas está instalada,
 el instalador la quita y Vigía copia su configuración, los recientes y los borradores de recuperación la primera vez que arranca.</p>
