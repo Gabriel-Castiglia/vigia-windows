@@ -1,0 +1,127 @@
+# Vigía — full build: web bundle, icon, manuals (PDF), self-contained publish, installer.
+# Usage:  powershell -ExecutionPolicy Bypass -File build.ps1 [-SkipNpm] [-Art]
+#   -SkipNpm  keep the web bundle in src/Vigia/wwwroot/lib as it is
+#   -Art      redraw the installer pictures from the committed icons (needs Python with Pillow). The icons
+#             themselves are drawn from assets/icon.svg, in every theme colour, by tools/make_icons.py
+# The version comes from <Version> in src/Vigia/Vigia.csproj, the only place it is written.
+# Copyright (C) 2026 Gabriel Castiglia. Licensed under the GNU GPL, version 2 only.
+# Date: November 10, 2026
+# SPDX-License-Identifier: GPL-2.0-only
+param([switch]$SkipNpm, [switch]$Art)
+$ErrorActionPreference = "Stop"
+$root = $PSScriptRoot
+$Version = ([xml](Get-Content (Join-Path $root "src/Vigia/Vigia.csproj") -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+if (-not $Version) { throw "No <Version> in Vigia.csproj" }
+$out = Join-Path $root "out"
+$pub = Join-Path $out "publish"
+$www = Join-Path $root "src/Vigia/wwwroot"
+
+function Step($m) { Write-Host "==> $m" -ForegroundColor Cyan }
+
+# 1. Web bundle (editor + GitHub renderer)
+if (-not $SkipNpm) {
+    Step "npm bundle"
+    Push-Location (Join-Path $root "_npm")
+    npm ci --silent
+    if ($LASTEXITCODE) { throw "npm ci failed" }
+    New-Item -ItemType Directory -Force (Join-Path $www "lib") | Out-Null
+    npx esbuild entry.js --bundle --minify --format=iife --outfile="$www/lib/bundle.js"
+    if ($LASTEXITCODE) { throw "esbuild bundle.js failed" }
+    # every highlight.js language, loaded only when a code block needs one bundle.js lacks (app.js runRareCode)
+    npx esbuild hljs-all.js --bundle --minify --format=iife --outfile="$www/lib/hljs-all.js"
+    if ($LASTEXITCODE) { throw "esbuild hljs-all.js failed" }
+    # TOAST UI 3.2.2 and 3.2.3 read the first row of a <tbody> without checking that there is one, so a table with an
+    # empty <tbody> (pandoc writes one for every one-row table) throws and leaves the page blank. Patched here;
+    # the build stops if the code it fixes is not found exactly once.
+    $bundle = "$www/lib/bundle.js"; $js = [IO.File]::ReadAllText($bundle)
+    $re = 'var (\w+)=(\w+)\.querySelectorAll\("tr"\),(\w+)=\1\[0\]\.children\.length'
+    if ([regex]::Matches($js, $re).Count -ne 1) { throw "TOAST UI <tbody> patch: the code to fix was not found once in bundle.js" }
+    $js = [regex]::Replace($js, $re, 'var $1=$2.querySelectorAll("tr"),$3=$1.length?$1[0].children.length:0')
+    # Properties at the top: TOAST UI takes a first line --- (+++ or ;;;) as the start of a front matter block even when
+    # nothing closes it, and the whole document goes into one hidden block. The rule also asks window.gmFrontMatter,
+    # which app.js sets from its own test (closed, and with a key); same stop as above.
+    $re = '(\w+)\.type==="document"&&(\w+)\.test\((\w+)\)\)\{(\w+)\.closeUnmatchedBlocks\(\);var (\w+)=\4\.addChild\("frontMatter"'
+    if ([regex]::Matches($js, $re).Count -ne 1) { throw "TOAST UI front matter patch: the code to fix was not found once in bundle.js" }
+    $js = [regex]::Replace($js, $re, 'window.gmFrontMatter!==false&&$0')
+    [IO.File]::WriteAllText($bundle, $js, (New-Object System.Text.UTF8Encoding $false))
+    $nm = "node_modules"
+    Copy-Item "$nm/@toast-ui/editor/dist/toastui-editor.css", "$nm/@toast-ui/editor/dist/theme/toastui-editor-dark.css",
+              "$nm/@toast-ui/editor-plugin-code-syntax-highlight/dist/toastui-editor-plugin-code-syntax-highlight.css",
+              "$nm/github-markdown-css/github-markdown-light.css", "$nm/github-markdown-css/github-markdown-dark.css" "$www/lib/"
+    Copy-Item "$nm/highlight.js/styles/github.min.css" "$www/lib/hljs-light.css"
+    Copy-Item "$nm/highlight.js/styles/github-dark.min.css" "$www/lib/hljs-dark.css"
+    Copy-Item "$nm/mermaid/dist/mermaid.min.js", "$nm/katex/dist/katex.min.css" "$www/lib/"
+    New-Item -ItemType Directory -Force "$www/lib/fonts" | Out-Null
+    Copy-Item "$nm/katex/dist/fonts/*.woff2" "$www/lib/fonts/"
+    Pop-Location
+}
+
+# 2. Installer artwork (only with -Art: the drawn files are in the repository)
+if ($Art) {
+Step "wizard art"
+python "$root/tools/make_wizard.py"
+}
+
+# 3. Manuals -> PDF (a Chromium browser, headless)
+Step "manuals"
+python "$root/tools/make_manual.py" $Version
+if ($LASTEXITCODE) { throw "make_manual.py failed" }
+$edge = python "$root/tools/common.py"   # any Chromium browser prints the PDF: Edge, Chrome or Brave
+if ($LASTEXITCODE) { throw "No Chromium browser (Edge, Chrome or Brave) to print the manuals" }
+foreach ($l in "EN", "ES", "JA") {
+    $html = Join-Path $root "docs/Vigia_Manual_$l.html"
+    $pdf = Join-Path $root "docs/Vigia_Manual_$l.pdf"
+    if (Test-Path $pdf) { Remove-Item $pdf -Force }
+    Start-Process -FilePath $edge -Wait -WindowStyle Hidden -ArgumentList @("--headless=new", "--disable-gpu", "--no-first-run", "--user-data-dir=`"$env:TEMP\gm_pdf_profile`"", "--no-pdf-header-footer", "--print-to-pdf=`"$pdf`"", ([uri]$html).AbsoluteUri)
+    $t = 0; while (-not (Test-Path $pdf) -and $t -lt 60) { Start-Sleep -Milliseconds 500; $t++ }
+    if (-not (Test-Path $pdf)) { throw "PDF not generated: $pdf" }
+}
+
+# 4. Publish (self-contained, win-x64)
+Step "dotnet publish"
+if (Test-Path $pub) { Remove-Item $pub -Recurse -Force }
+dotnet publish "$root/src/Vigia/Vigia.csproj" -c Release -o $pub -p:Version=$Version -nologo -v q
+if ($LASTEXITCODE) { throw "dotnet publish failed" }
+New-Item -ItemType Directory -Force "$pub/docs" | Out-Null
+Copy-Item "$root/docs/Vigia_Manual_EN.pdf", "$root/docs/Vigia_Manual_ES.pdf", "$root/docs/Vigia_Manual_JA.pdf" "$pub/docs/"
+
+# Optional code signing, with either of:
+#   GM_SIGN_THUMBPRINT  the SHA-1 thumbprint of a certificate already in the personal store (Cert:\CurrentUser\My);
+#                       nothing secret is needed at all
+#   GM_SIGN_PFX (path to a .pfx) and GM_SIGN_PASS
+# The password never goes on signtool's command line, where other programs could read it: the .pfx is put in the
+# personal store for the signing only (unless it was already there) and signtool picks it by its thumbprint.
+function Sign($file) {
+    if (-not $env:GM_SIGN_THUMBPRINT -and -not $env:GM_SIGN_PFX) { return }
+    $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter signtool.exe -ErrorAction SilentlyContinue |
+        Where-Object { $_.FullName -match "x64" } | Select-Object -Last 1
+    if (-not $signtool) { throw "signtool.exe not found (install the Windows SDK)" }
+    $thumb = ($env:GM_SIGN_THUMBPRINT -replace '[^0-9A-Fa-f]', '').ToUpperInvariant()
+    $imported = $false
+    if (-not $thumb) {
+        $pass = if ($env:GM_SIGN_PASS) { ConvertTo-SecureString $env:GM_SIGN_PASS -AsPlainText -Force } else { New-Object System.Security.SecureString }
+        $thumb = (Get-PfxData -FilePath $env:GM_SIGN_PFX -Password $pass).EndEntityCertificates[0].Thumbprint
+        if (-not (Test-Path "Cert:\CurrentUser\My\$thumb")) {
+            Import-PfxCertificate -FilePath $env:GM_SIGN_PFX -CertStoreLocation Cert:\CurrentUser\My -Password $pass | Out-Null
+            $imported = $true
+        }
+    }
+    elseif (-not (Test-Path "Cert:\CurrentUser\My\$thumb")) { throw "GM_SIGN_THUMBPRINT: no certificate $thumb in Cert:\CurrentUser\My" }
+    try {
+        & $signtool.FullName sign /sha1 $thumb /s My /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $file
+        if ($LASTEXITCODE) { throw "signing failed: $file" }
+    }
+    finally {
+        if ($imported) { Remove-Item "Cert:\CurrentUser\My\$thumb" -DeleteKey -ErrorAction SilentlyContinue }
+    }
+}
+Sign "$pub/Vigia.exe"
+
+# 5. Installer
+Step "installer"
+$iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $iscc) { throw "Inno Setup 6 not found (winget install JRSoftware.InnoSetup)" }
+& $iscc /Q "/DAppVersion=$Version" "/DPublishDir=$pub" "$root/installer/Vigia.iss"
+if ($LASTEXITCODE) { throw "ISCC failed" }
+Sign "$out/Vigia-Setup-$Version.exe"
+Get-Item "$out/Vigia-Setup-$Version.exe" | Select-Object Name, Length
